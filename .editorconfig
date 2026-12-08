@@ -1,0 +1,6 @@
+# 모든 텍스트 파일은 UTF-8로 저장합니다.
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
