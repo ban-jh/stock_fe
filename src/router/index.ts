@@ -13,6 +13,7 @@ export default createRouter({
       children: [
         { path: '', redirect: '/dashboard' },
         { path: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { title: '대시보드' } },
+        { path: 'progress', component: () => import('@/views/ProgressView.vue'), meta: { title: '진행 현황' } },
         { path: 'strategies', component: () => import('@/views/ModulePlaceholder.vue'), meta: { title: '투자 전략', description: '전략 조건과 버전 이력 관리' } },
         { path: 'instruments', component: () => import('@/views/ModulePlaceholder.vue'), meta: { title: '투자 종목', description: '국내·미국 주식 및 ETF 허용 목록 관리' } },
         { path: 'executions', component: () => import('@/views/ModulePlaceholder.vue'), meta: { title: '실행 이력', description: '예약·수동 PAPER 실행 이력 관리' } },

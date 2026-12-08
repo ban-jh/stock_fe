@@ -17,7 +17,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 /** 메뉴와 상단 제목을 모든 화면이 공유하는 HolyLifeView식 레이아웃입니다. */
 const menuItems = [
-  { label: '대시보드', path: '/dashboard' }, { label: '투자 전략', path: '/strategies' },
+  { label: '대시보드', path: '/dashboard' }, { label: '진행 현황', path: '/progress' }, { label: '투자 전략', path: '/strategies' },
   { label: '투자 종목', path: '/instruments' }, { label: '실행 이력', path: '/executions' },
   { label: '시스템 관리', path: '/system' },
 ]
