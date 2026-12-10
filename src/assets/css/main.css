@@ -8,4 +8,30 @@
 .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; } .metric { display: grid; gap: 9px; } .metric small, .metric span { color: var(--muted); font-size: 10px; } .metric strong { font-size: 15px; } .panel-heading { display: flex; justify-content: space-between; align-items: center; } .panel-heading .muted { margin-bottom: 0; } .status-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 28px; margin: 18px 0 0; } .status-list div { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid #edf0f4; font-size: 12px; } .status-list dt { color: var(--muted); } .status-list dd { margin: 0; font-weight: 600; }
 .error { padding: 12px; border-radius: 8px; color: #a33c3c; background: #fff0f0; font-size: 12px; } .empty-state { display: grid; gap: 7px; margin-top: 20px; padding: 20px; border: 1px dashed #d8e0ec; border-radius: 10px; background: #fafbfd; } .empty-state strong { font-size: 13px; } .empty-state span { color: var(--muted); font-size: 11px; line-height: 1.6; }
 @media (max-width: 900px) { .sidebar { width: 205px; flex-basis: 205px; } .page-content { padding: 22px; } .metric-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 620px) { .app-shell { display: block; } .sidebar { width: 100%; padding: 13px; } .brand { padding: 0 5px 13px; } .sidebar nav { display: flex; overflow-x: auto; } .nav-link { white-space: nowrap; } .sidebar-note { display: none; } .topbar { min-height: 70px; padding: 15px; } .page-content { padding: 16px 13px 32px; } .welcome { align-items: flex-start; flex-direction: column; } .status-list { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .app-shell { display: block; } .sidebar { width: 100%; padding: 13px; } .brand { padding: 0 5px 13px; } .sidebar nav { display: flex; overflow-x: auto; } .nav-link { white-space: nowrap; } .sidebar-note { display: none; } .topbar { min-height: 70px; padding: 15px; } .page-content { padding: 16px 13px 32px; } .welcome { align-items: flex-start; flex-direction: column; } .status-list { grid-template-columns: 1fr; } }/* 공통 표·폼·배지. 손익 색은 한국 관례(이익 빨강, 손실 파랑)이며 항상 +/− 부호와 함께 씁니다. */
+.toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 16px; }
+.field { display: grid; gap: 5px; font-size: 11px; color: var(--muted); }
+.field input, .field select, .field textarea { min-width: 0; padding: 9px 10px; border: 1px solid #d5dce7; border-radius: 8px; color: #1b2638; background: white; font: inherit; font-size: 12px; }
+.field textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.5; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #496fbd44; border-color: var(--blue); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.form-grid .wide { grid-column: 1 / -1; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+button.secondary { color: #33435c; background: #eef1f6; } button.danger { background: #c2413b; } button.small { padding: 6px 10px; font-size: 11px; }
+.table-wrap { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.data th { padding: 10px 12px; color: var(--muted); background: #f8fafc; font-size: 10px; font-weight: 700; text-align: left; white-space: nowrap; }
+table.data td { padding: 10px 12px; border-top: 1px solid #edf0f4; vertical-align: middle; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data tr.clickable { cursor: pointer; } table.data tr.clickable:hover td { background: #f8faff; } table.data tr.selected td { background: #eef3fd; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; white-space: nowrap; color: #5d6a80; background: #eef1f5; }
+.badge.ok { color: #1f8a5b; background: #e4f5ec; } .badge.info { color: #2f5fb3; background: #e6eefb; } .badge.warn { color: #9a6411; background: #fff3dc; } .badge.bad { color: #b03a35; background: #fdeceb; }
+.notice { margin-top: 14px; padding: 12px 14px; border-radius: 8px; color: #4b5a72; background: #f3f6fb; font-size: 12px; line-height: 1.6; }
+.success-note { margin-top: 12px; padding: 10px 12px; border-radius: 8px; color: #1f6b48; background: #e9f7ef; font-size: 12px; }
+.progress { height: 8px; margin-top: 10px; border-radius: 99px; background: #edf0f5; overflow: hidden; } .progress i { display: block; height: 100%; background: var(--blue); transition: width .3s; }
+pre.json { max-height: 320px; margin: 10px 0 0; padding: 12px; overflow: auto; border-radius: 8px; color: #2b3a52; background: #f6f8fb; font-size: 11px; line-height: 1.5; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+/* 표가 넓어도 화면 전체가 옆으로 밀리지 않고 표 안에서만 가로 스크롤되도록 합니다. */
+.view-stack > *, .split > * { min-width: 0; }
+table.data td { white-space: nowrap; } table.data td.wrap { white-space: normal; } table.data button { white-space: nowrap; }
