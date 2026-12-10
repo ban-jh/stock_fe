@@ -95,3 +95,88 @@ export const adminApi = {
   status: () => api.get<ApiResponse<SystemStatus>>('/system/status'),
   aiUsage: (from: string, to: string) => api.get<ApiResponse<AiUsageDaily[]>>('/ai-usage', { params: { from, to } }),
 }
+
+/**
+ * 아직 서버에 없는 기능인지 판단합니다. 계획된 API 경로가 없으면 백엔드가 404 NOT_FOUND("요청한 경로가 없습니다")를 줍니다.
+ * 화면은 이때 '서버 기능 준비 전' 안내를 보여 주고 저장·실행 버튼을 잠급니다. 백엔드가 생기면 코드 수정 없이 바로 동작합니다.
+ */
+export function isNotReady(error: unknown): boolean {
+  const e = error as { response?: { status?: number; data?: ApiResponse<unknown> } }
+  return e.response?.status === 404 && (!e.response.data?.error || e.response.data.error.code === 'NOT_FOUND')
+}
+
+/* ---------- 아래는 계획된 API 계약입니다(docs/설계/05-web-screens.md 8절). 비율 값은 모두 소수(0.123 = 12.3%)입니다. ---------- */
+export type TradeMode = 'PAPER' | 'LIVE'
+
+/** 5단계(PAPER) / 10단계(LIVE) 포트폴리오 */
+export interface PortfolioSummary {
+  mode: TradeMode; asOf: string; totalAssets: number; investedPrincipal: number; cashBalance: number
+  evaluationProfit: number; realizedProfit: number; totalProfit: number; totalProfitRate: number
+  todayProfit: number | null; feesAndTaxes: number; benchmarkReturnRate: number | null
+}
+export interface Holding {
+  symbol: string; displayName: string; quantity: number; averagePrice: number; currentPrice: number; marketValue: number
+  evaluationProfit: number; evaluationProfitRate: number; weight: number; boughtOn: string | null; stopPrice: number | null; source: 'SYSTEM' | 'EXTERNAL'
+}
+/** 자산 곡선 한 점. 화면이 시작점을 100으로 맞춰 내 자산과 KOSPI를 한 축에 그립니다. */
+export interface EquityPoint { tradeDate: string; equity: number; benchmark: number | null }
+export interface Trade {
+  tradeDate: string; symbol: string; displayName: string; side: 'BUY' | 'SELL'; quantity: number; price: number; amount: number; cost: number
+  reason: 'SIGNAL' | 'HOLDING_PERIOD' | 'STOP_LOSS' | 'MANUAL' | string; source: 'SYSTEM' | 'EXTERNAL'
+}
+export const portfolioApi = {
+  summary: (mode: TradeMode) => api.get<ApiResponse<PortfolioSummary>>('/portfolio/summary', { params: { mode } }),
+  holdings: (mode: TradeMode) => api.get<ApiResponse<Holding[]>>('/portfolio/holdings', { params: { mode } }),
+  equity: (mode: TradeMode, from?: string, to?: string) => api.get<ApiResponse<EquityPoint[]>>('/portfolio/equity', { params: { mode, from, to } }),
+  trades: (mode: TradeMode, from?: string, to?: string) => api.get<ApiResponse<Trade[]>>('/portfolio/trades', { params: { mode, from, to } }),
+}
+
+/** 3단계 토스 읽기 전용 조회(이미 있음). 보유 응답은 토스 원본 형식이며 보유 종목이 생긴 뒤 내부 모델로 바꿉니다. */
+export interface TossAccount { accountSeq: string; accountType: string; maskedAccountNo: string }
+export const tossApi = {
+  accounts: () => api.get<ApiResponse<TossAccount[]>>('/toss/accounts'),
+  holdings: (accountSeq: string) => api.get<ApiResponse<unknown>>(`/toss/accounts/${encodeURIComponent(accountSeq)}/holdings`),
+}
+
+/** 6단계 운용 계획·수동 주문 예약 */
+export interface InvestmentPlan {
+  planId: number; mode: TradeMode; strategyCode: string; strategyVersion: number; startDate: string; endDate: string | null
+  investmentAmount: number; lossLimitRate: number | null; status: 'SCHEDULED' | 'ACTIVE' | 'STOPPED' | 'ENDED'; stopReason: string | null; createdAt: string
+}
+export interface CreateInvestmentPlan { idempotencyKey: string; mode: TradeMode; strategyCode: string; strategyVersion: number; startDate: string; endDate: string | null; investmentAmount: number; lossLimitRate: number | null }
+export interface OrderRequest {
+  requestId: number; idempotencyKey: string; mode: TradeMode; scheduledDate: string; marketCode: string; symbol: string; displayName: string
+  side: 'BUY' | 'SELL'; amount: number | null; quantity: number | null; sellAll: boolean; priceType: 'OPEN'
+  status: 'SCHEDULED' | 'EXECUTED' | 'FAILED' | 'CANCELLED'; failureReason: string | null; createdAt: string
+}
+export interface CreateOrderRequest { idempotencyKey: string; mode: TradeMode; scheduledDate: string; instrumentId: number; side: 'BUY' | 'SELL'; amount: number | null; quantity: number | null; sellAll: boolean; priceType: 'OPEN' }
+export const planApi = {
+  list: () => api.get<ApiResponse<InvestmentPlan[]>>('/investment-plans'),
+  create: (body: CreateInvestmentPlan) => api.post<ApiResponse<InvestmentPlan>>('/investment-plans', body),
+  stop: (id: number) => api.post<ApiResponse<InvestmentPlan>>(`/investment-plans/${id}/stop`),
+}
+export const orderRequestApi = {
+  list: () => api.get<ApiResponse<OrderRequest[]>>('/order-requests'),
+  create: (body: CreateOrderRequest) => api.post<ApiResponse<OrderRequest>>('/order-requests', body),
+  cancel: (id: number) => api.post<ApiResponse<OrderRequest>>(`/order-requests/${id}/cancel`),
+}
+
+/** 3-1단계 백테스트 */
+export type CostMode = 'ZERO' | 'BASE' | 'DOUBLE'
+export type BacktestSegment = 'FULL' | 'TRAIN' | 'TEST'
+export interface BacktestMetrics {
+  totalReturn: number; annualReturn: number; maxDrawdown: number; volatility: number; sharpe: number | null
+  winRate: number | null; averageProfit: number | null; tradeCount: number; turnover: number | null; totalCost: number
+}
+export interface BacktestRun {
+  runId: number; strategyCode: string; strategyVersion: number; startDate: string; endDate: string; segment: BacktestSegment; costMode: CostMode
+  status: 'RUNNING' | 'SUCCEEDED' | 'FAILED'; metrics: BacktestMetrics | null; benchmarkReturn: number | null
+  survivorshipNote: string | null; message: string | null; createdAt: string; finishedAt: string | null
+}
+export interface BacktestDetail extends BacktestRun { equity: EquityPoint[]; trades: Trade[]; sensitivity: { costMode: CostMode; totalReturn: number; maxDrawdown: number }[] }
+export interface CreateBacktest { strategyCode: string; strategyVersion: number; startDate: string; endDate: string; segment: BacktestSegment; costMode: CostMode }
+export const backtestApi = {
+  list: () => api.get<ApiResponse<BacktestRun[]>>('/backtests'),
+  get: (id: number) => api.get<ApiResponse<BacktestDetail>>(`/backtests/${id}`),
+  create: (body: CreateBacktest) => api.post<ApiResponse<BacktestRun>>('/backtests', body),
+}

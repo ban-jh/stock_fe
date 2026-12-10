@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { adminApi, errorMessage, unwrap, type AiUsageDaily, type SystemStatus } from '@/api'
-import { dateTime, number } from '@/utils/format'
+import { dateTime, kstDate, number } from '@/utils/format'
 
 /** 시스템 관리: 실제 설정·DB 상태와 최근 30일 AI 사용량(KST 날짜). */
 const status = ref<SystemStatus | null>(null)
@@ -53,14 +53,10 @@ const usage = ref<AiUsageDaily[]>([])
 const loading = ref(false)
 const error = ref('')
 
-function kstDate(offsetDays: number) {
-  const d = new Date(Date.now() + 9 * 3600_000 - offsetDays * 86_400_000)
-  return d.toISOString().slice(0, 10)
-}
 async function load() {
   loading.value = true; error.value = ''
   try {
-    const [s, u] = await Promise.all([adminApi.status(), adminApi.aiUsage(kstDate(30), kstDate(0))])
+    const [s, u] = await Promise.all([adminApi.status(), adminApi.aiUsage(kstDate(-30), kstDate(0))])
     status.value = unwrap(s); usage.value = unwrap(u)
   } catch (e) { error.value = errorMessage(e) } finally { loading.value = false }
 }

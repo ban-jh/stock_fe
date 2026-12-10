@@ -35,3 +35,11 @@ pre.json { max-height: 320px; margin: 10px 0 0; padding: 12px; overflow: auto; b
 /* 표가 넓어도 화면 전체가 옆으로 밀리지 않고 표 안에서만 가로 스크롤되도록 합니다. */
 .view-stack > *, .split > * { min-width: 0; }
 table.data td { white-space: nowrap; } table.data td.wrap { white-space: normal; } table.data button { white-space: nowrap; }
+.profit { color: #d0342c; } .loss { color: #2563c9; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: #eef1f6; }
+.tabs button { color: #4b5a72; background: transparent; } .tabs button.active { color: white; background: var(--navy); } .tabs button:disabled { cursor: not-allowed; }
+.panel.live { border: 2px solid #d0342c; }
+.live-tag { padding: 3px 8px; border-radius: 6px; color: white; background: #d0342c; font-size: 10px; font-weight: 700; }
+.not-ready { display: grid; gap: 6px; margin-top: 14px; padding: 14px 16px; border: 1px solid #f0dcae; border-radius: 10px; color: #7a5413; background: #fffaf0; font-size: 12px; line-height: 1.6; }
+.not-ready strong { font-size: 13px; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } fieldset:disabled .field { opacity: .7; }
